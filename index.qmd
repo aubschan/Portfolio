@@ -38,20 +38,97 @@ summary(baseline)
 
 **Use two STAT 330 method families. Give each part a descriptive heading that states the question or finding, not an assignment label. Explain why you chose each method, how you checked it, and what it adds to the answer.**
 
-### Replace with a question or finding
+### Does the distance*gender interaction effect significantly improve the fit of the model?
 
-**Present one method and its most useful evidence.**
+**Beyond the additive baseline model, we wanted to compare whether the distance*gender interaction effect significantly improved the fit of the model. We found that the interaction coefficient had an insignificant p-value of 0.677. Based on our calculated p-value, we fail to reject the null hypothesis and conclude that the interaction effect does not significantly improve our model fit. We also compared the overall p-value of both the additive and full model. Both models have a p-value of 2.2e-16, once again showing that the full model with the interaction effect does not significantly improve our model fit.**
 
 ```{r}
-# Analysis code for this part.
+full <- lm(SPEED ~ DISTANCE*GENDER, data = racewalking)
+summary(full)
+
+summary(baseline)
 ```
 
-### Replace with another question or finding
+### Which predictors are not contributing to the model and can be thrown out?
 
-**Present a method from a different family and its most useful evidence. Combine this with the preceding subsection if that creates a clearer story.**
+**Here, we used the shrinkage method LASSO to determine which of our variables can be removed from the model. Using LASSO cross-validation (CV) and plotting a LASSO CV curve as well as a LASSO coefficient path, we were able to determine which variables can be removed from the model. Additionally, using LASSO CV, we are able to better determine how well our model will predict future observations.**
 
 ```{r}
-# Analysis code for this part.
+library(glmnet)
+library(broom)
+
+set.seed(330)
+
+# Set up LASSO
+race_x <- model.matrix(SPEED ~ ., data = racewalking)[, -1]
+race_y <- racewalking$SPEED
+predictor_sd <- apply(race_x, 2, sd)
+
+glmnet_fold_id <- sample(
+  rep(seq_len(10), length.out = nrow(racewalking))
+)
+
+lasso_cv <- cv.glmnet(
+  x = race_x, y = race_y,
+  alpha = 1, standardize = TRUE,
+  type.measure = "mse",
+  foldid = glmnet_fold_id
+)
+
+# LASSO CV Curve
+tibble(
+  log_lambda = log(lasso_cv$lambda),
+  mean_mse = lasso_cv$cvm,
+  se = lasso_cv$cvsd
+) |>
+  ggplot(aes(log_lambda, mean_mse)) +
+  geom_ribbon(
+    aes(ymin = mean_mse - se,
+        ymax = mean_mse + se)
+  ) +
+  geom_line() +
+  geom_vline(
+    xintercept = log(c(
+      lasso_cv$lambda.min,
+      lasso_cv$lambda.1se
+    )),
+    linetype = c("dotted", "dashed")
+  )
+
+# LASSO coefficient path
+lasso_fit <- glmnet(
+  x = race_x, y = race_y,
+  alpha = 1, standardize = TRUE
+)
+
+tidy(lasso_fit) |>
+  filter(term != "(Intercept)") |>
+  mutate(
+    standardized_estimate = estimate *
+      unname(predictor_sd[term])
+  ) |>
+  ggplot(aes(log(lambda),
+             standardized_estimate,
+             group = term)) +
+  geom_line(color = "#009E73") +
+  geom_vline(
+    xintercept = log(lasso_cv$lambda.1se),
+    color = "#D55E00",
+    linetype = "dashed"
+  )
+
+# Lambda choice and coefficients
+lasso_lambda <- lasso_cv$lambda.1se
+
+lasso_coefs <- coef(
+  lasso_cv, s = "lambda.1se"
+)
+
+#lasso_predictions <- predict(
+#  lasso_cv,
+#  newx = new_x,
+#  s = "lambda.1se"
+#)
 ```
 
 ## A new direction with AI
