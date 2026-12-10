@@ -6,7 +6,7 @@ date: last-modified
 description: "Helping competitive race walkers optimize their racing times and speeds."
 ---
 
-**Narrative word count:** 651
+**Narrative word count:** 656
 
 
 ## The question
@@ -17,7 +17,7 @@ The data were gathered by the World Athletics Race Walking Team Championships. T
 
 ## What the baseline shows
 
-We used multiple linear regression for our model because we are using race distance and gender to predict speed. This model allows us to see how each variable effects the outcome before comparing with the distance x gender interaction effect. Unfortunately, distance and gender don't fully account for variability in speed. Our analysis is limited by lurking variables such as race walking experience, training time, and age.
+Our baseline model will be represented using a multiple linear regression model because we are using race distance and gender to predict speed. This model allows us to see how each variable affects the outcome before comparing it with the distance x gender interaction effect. Unfortunately, distance and gender don't fully account for variability in speed. Our analysis is limited by lurking variables such as race walking experience, training time, and age.
 
 The boxplots compare average speed for male and female racers as well as differences between 10000 and 20000 meter races. The results show that men have a faster speed than women on average. However, there appears to be no significant difference in speed between the race distances.
 

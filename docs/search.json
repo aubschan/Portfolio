@@ -53,7 +53,7 @@
     "href": "index.html",
     "title": "Race Walking",
     "section": "",
-    "text": "Narrative word count: 651"
+    "text": "Narrative word count: 656"
   },
   {
     "objectID": "index.html#the-question",
@@ -67,7 +67,7 @@
     "href": "index.html#what-the-baseline-shows",
     "title": "Race Walking",
     "section": "What the baseline shows",
-    "text": "What the baseline shows\nWe used multiple linear regression for our model because we are using race distance and gender to predict speed. This model allows us to see how each variable effects the outcome before comparing with the distance x gender interaction effect. Unfortunately, distance and gender don’t fully account for variability in speed. Our analysis is limited by lurking variables such as race walking experience, training time, and age.\nThe boxplots compare average speed for male and female racers as well as differences between 10000 and 20000 meter races. The results show that men have a faster speed than women on average. However, there appears to be no significant difference in speed between the race distances.\nIt is important to note that we removed the ATHLETE variable from the data due to issues further in the analysis.\n\n\nShow code\n# Load in libraries\nlibrary(tidyverse)\nlibrary(readr)\n\n# Load in data\nracewalking &lt;- read_csv(\"~/Downloads/racewalking.csv\")\nracewalking &lt;- racewalking %&gt;% select(-(ATHLETE))\n\n# EDA\nadditive &lt;- lm(SPEED ~ DISTANCE + GENDER, data = racewalking)\nsummary(additive)\n\nggplot(racewalking, aes(x = factor(DISTANCE), y = SPEED, fill = GENDER)) +\n  geom_boxplot() +\n  scale_fill_manual(values = c(\"light blue\", \"pink\")) +\n  labs(\n    x = \"Distance (in meters)\",\n    y = \"Speed (in meters/second)\",\n    fill = \"Gender\",\n    title = \"Racewalking Speed by Distance and Gender\"\n  ) +\n  theme_minimal()"
+    "text": "What the baseline shows\nOur baseline model will be represented using a multiple linear regression model because we are using race distance and gender to predict speed. This model allows us to see how each variable affects the outcome before comparing it with the distance x gender interaction effect. Unfortunately, distance and gender don’t fully account for variability in speed. Our analysis is limited by lurking variables such as race walking experience, training time, and age.\nThe boxplots compare average speed for male and female racers as well as differences between 10000 and 20000 meter races. The results show that men have a faster speed than women on average. However, there appears to be no significant difference in speed between the race distances.\nIt is important to note that we removed the ATHLETE variable from the data due to issues further in the analysis.\n\n\nShow code\n# Load in libraries\nlibrary(tidyverse)\nlibrary(readr)\n\n# Load in data\nracewalking &lt;- read_csv(\"~/Downloads/racewalking.csv\")\nracewalking &lt;- racewalking %&gt;% select(-(ATHLETE))\n\n# EDA\nadditive &lt;- lm(SPEED ~ DISTANCE + GENDER, data = racewalking)\nsummary(additive)\n\nggplot(racewalking, aes(x = factor(DISTANCE), y = SPEED, fill = GENDER)) +\n  geom_boxplot() +\n  scale_fill_manual(values = c(\"light blue\", \"pink\")) +\n  labs(\n    x = \"Distance (in meters)\",\n    y = \"Speed (in meters/second)\",\n    fill = \"Gender\",\n    title = \"Racewalking Speed by Distance and Gender\"\n  ) +\n  theme_minimal()"
   },
   {
     "objectID": "index.html#going-beyond-the-baseline",
