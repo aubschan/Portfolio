@@ -13,7 +13,7 @@ description: "Helping competitive race walkers optimize their racing times and s
 
 Competitive race walking was first introduced a few centuries ago in England. Its expansion interested us in finding how race distance and gender effect race walking speed. For this analysis, our target audience is competitive race walkers. Our hope is to help these racers optimize their racing times and speeds.
 
-The data were gathered by the World Athletics Race Walking Team Championships. The full dataset can be found outline through the following URL: https://data.scorenetwork.org/walking/racewalking_10k_20k_speeds_2024.html
+The data were gathered by the World Athletics Race Walking Team Championships. The full dataset can be found outline through the following URL: [World Athletics Race Walking Team Championships 2024](https://data.scorenetwork.org/walking/racewalking_10k_20k_speeds_2024.html)
 
 Important variables in this dataset include gender, distance, and walking speed for each observational unit, the individual racer. These predictors enable us to recognize the relationships between each predictor and the response.
 
