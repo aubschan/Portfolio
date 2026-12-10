@@ -6,24 +6,20 @@ date: last-modified
 description: "Helping competitive race walkers optimize their racing times and speeds."
 ---
 
-**Narrative word count:** 742
+**Narrative word count:** 651
 
 
 ## The question
 
-Competitive race walking was first introduced a few centuries ago in England. Its expansion interested us in finding how race distance and gender effect race walking speed. For this analysis, our target audience is competitive race walkers. Our hope is to help these racers optimize their racing times and speeds.
+The recent expansion of competitive race walking interested us in finding how race distance and gender affect race walking speed. We hope to use this analysis to help competitive race walkers optimize their racing speeds. Important variables in this dataset include gender, distance, and walking speed for each observational unit, the individual racer.
 
-The data were gathered by the World Athletics Race Walking Team Championships. The full dataset can be found outline through the following URL: [World Athletics Race Walking Team Championships 2024](https://data.scorenetwork.org/walking/racewalking_10k_20k_speeds_2024.html)
-
-Important variables in this dataset include gender, distance, and walking speed for each observational unit, the individual racer. These predictors enable us to recognize the relationships between each predictor and the response.
+The data were gathered by the World Athletics Race Walking Team Championships. The full dataset can be found here: [World Athletics Race Walking Team Championships 2024](https://data.scorenetwork.org/walking/racewalking_10k_20k_speeds_2024.html)
 
 ## What the baseline shows
 
-We used the multiple linear regression model because we are testing two variables (race distance and gender) to predict the outcome of our continuous response variable (speed). This model will allow us to see how the variables independently affect the outcome before comparing a model with the distance x gender interaction effect.
+We used multiple linear regression for our model because we are using race distance and gender to predict speed. This model allows us to see how each variable effects the outcome before comparing with the distance x gender interaction effect. Unfortunately, distance and gender don't fully account for variability in speed. Our analysis is limited by lurking variables such as race walking experience, training time, and age.
 
-Holding race distance constant, women have a predicted average race walking speed of 27.96 meters/minute slower than men. One specific limitation is that race distance and gender don’t fully account for speed as there are underlying factors and covariates such as race walking experience, training time, and age.
-
-Looking at the boxplots, we can see the comparison between the speed for male and female racers as well as the difference between 10000 and 20000 meter races. We clearly see that men have a faster speed than women on average. Although, the averages for both men and women are relatively similar for each distance. Another important observation is that there is more variability in speed for both genders for the 20000 meter race.
+The boxplots compare average speed for male and female racers as well as differences between 10000 and 20000 meter races. The results show that men have a faster speed than women on average. However, there appears to be no significant difference in speed between the race distances.
 
 It is important to note that we removed the ATHLETE variable from the data due to issues further in the analysis.
 
@@ -57,7 +53,7 @@ ggplot(racewalking, aes(x = factor(DISTANCE), y = SPEED, fill = GENDER)) +
 
 ### Does the distance x gender interaction effect significantly improve the fit of the model?
 
-In the pursuit to optimize racing speed for participants, we wanted to determine which factors had a significant impact on speed. Beyond the additive model, we wanted to compare whether the distance x gender interaction effect significantly improved the fit of the model or not. We found that the interaction coefficient, distance x gender, had an insignificant p-value of 0.677. Based on our calculated p-value, we fail to reject the null hypothesis and conclude that the interaction effect does not significantly improve our model fit. We also compared the overall p-value of both the additive and full model. Both models have a p-value of 2.2e-16, once again showing that the full model with the interaction effect does not significantly improve our model fit. To check these results, we compared the additive and full model using a partial F-test. With a one coefficient difference between the two models, we calculated a p-value of 0.6772, further supporting that there is no significant difference between the additive and full model.
+To optimize racing speed for participants, we sought to determine which factors had a significant impact on speed. Beyond the additive model, we wanted to compare whether the distance x gender interaction effect significantly improved the fit of the model or not. We found that the interaction coefficient, distance x gender, had an insignificant p-value of 0.677. Based on our calculated p-value, we fail to reject the null hypothesis and conclude that the interaction effect does not significantly improve our model fit. We also compared the overall p-value of both the additive and full model. Both models have a p-value of 2.2e-16, once again showing that the full model with the interaction effect does not significantly improve our model fit. To check these results, we compared the additive and full model using a partial F-test. With a one coefficient difference between the two models, we calculated a p-value of 0.6772, further supporting that there is no significant difference between the additive and full model.
 
 ```{r, results = 'hide'}
 full <- lm(SPEED ~ DISTANCE*GENDER, data = racewalking)
