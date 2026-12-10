@@ -6,57 +6,83 @@ date: last-modified
 description: "Helping competitive race walkers optimize their racing times and speeds."
 ---
 
-**Narrative word count:** 106
+**Narrative word count:** 742
 
 
 ## The question
 
 Competitive race walking was first introduced a few centuries ago in England. Its expansion interested us in finding how race distance and gender effect race walking speed. For this analysis, our target audience is competitive race walkers. Our hope is to help these racers optimize their racing times and speeds.
 
-The data were gathered by the World Athletics Race Walking Team Championships. The full datset can be found outline through the following URL: https://data.scorenetwork.org/walking/racewalking_10k_20k_speeds_2024.html
+The data were gathered by the World Athletics Race Walking Team Championships. The full dataset can be found outline through the following URL: https://data.scorenetwork.org/walking/racewalking_10k_20k_speeds_2024.html
 
 Important variables in this dataset include gender, distance, and walking speed for each observational unit, the individual racer. These predictors enable us to recognize the relationships between each predictor and the response.
 
 ## What the baseline shows
 
-We will use the multiple linear regression model because we have two or more variables (race distance and gender) to predict the outcome of our continuous response variable (speed). This model will allow us to see how the variables independently affect the outcome before adding the interaction.
+We used the multiple linear regression model because we are testing two variables (race distance and gender) to predict the outcome of our continuous response variable (speed). This model will allow us to see how the variables independently affect the outcome before comparing a model with the distance x gender interaction effect.
 
-Holding race distance constant, women have a predicted average race-walking speed of 27.96 meters/minute lower than men. One specific limitation is that race distance and gender don’t fully account for speed as there are underlying factors and covariates such as race-walking experience and age.
+Holding race distance constant, women have a predicted average race walking speed of 27.96 meters/minute slower than men. One specific limitation is that race distance and gender don’t fully account for speed as there are underlying factors and covariates such as race walking experience, training time, and age.
+
+Looking at the boxplots, we can see the comparison between the speed for male and female racers as well as the difference between 10000 and 20000 meter races. We clearly see that men have a faster speed than women on average. Although, the averages for both men and women are relatively similar for each distance. Another important observation is that there is more variability in speed for both genders for the 20000 meter race.
+
+It is important to note that we removed the ATHLETE variable from the data due to issues further in the analysis.
 
 ```{r}
+# Load in libraries
 library(tidyverse)
 library(readr)
 
+# Load in data
 racewalking <- read_csv("~/Downloads/racewalking.csv")
+racewalking <- racewalking %>% select(-(ATHLETE))
 
-baseline <- lm(SPEED ~ DISTANCE + GENDER, data = racewalking)
-summary(baseline)
+# EDA
+additive <- lm(SPEED ~ DISTANCE + GENDER, data = racewalking)
+summary(additive)
+
+ggplot(racewalking, aes(x = factor(DISTANCE), y = SPEED, fill = GENDER)) +
+  geom_boxplot() +
+  scale_fill_manual(values = c("light blue", "pink")) +
+  labs(
+    x = "Distance (in meters)",
+    y = "Speed (in meters/second)",
+    fill = "Gender",
+    title = "Racewalking Speed by Distance and Gender"
+  ) +
+  theme_minimal()
 ```
 
 
 ## Going beyond the baseline
 
-**Use two STAT 330 method families. Give each part a descriptive heading that states the question or finding, not an assignment label. Explain why you chose each method, how you checked it, and what it adds to the answer.**
+### Does the distance x gender interaction effect significantly improve the fit of the model?
 
-### Does the distance*gender interaction effect significantly improve the fit of the model?
-
-**Beyond the additive baseline model, we wanted to compare whether the distance*gender interaction effect significantly improved the fit of the model. We found that the interaction coefficient had an insignificant p-value of 0.677. Based on our calculated p-value, we fail to reject the null hypothesis and conclude that the interaction effect does not significantly improve our model fit. We also compared the overall p-value of both the additive and full model. Both models have a p-value of 2.2e-16, once again showing that the full model with the interaction effect does not significantly improve our model fit.**
+In the pursuit to optimize racing speed for participants, we wanted to determine which factors had a significant impact on speed. Beyond the additive model, we wanted to compare whether the distance x gender interaction effect significantly improved the fit of the model or not. We found that the interaction coefficient, distance x gender, had an insignificant p-value of 0.677. Based on our calculated p-value, we fail to reject the null hypothesis and conclude that the interaction effect does not significantly improve our model fit. We also compared the overall p-value of both the additive and full model. Both models have a p-value of 2.2e-16, once again showing that the full model with the interaction effect does not significantly improve our model fit. To check these results, we compared the additive and full model using a partial F-test. With a one coefficient difference between the two models, we calculated a p-value of 0.6772, further supporting that there is no significant difference between the additive and full model.
 
 ```{r}
 full <- lm(SPEED ~ DISTANCE*GENDER, data = racewalking)
+
+summary(additive)
 summary(full)
 
-summary(baseline)
+anova(additive, full)
 ```
 
 ### Which predictors are not contributing to the model and can be thrown out?
 
-**Here, we used the shrinkage method LASSO to determine which of our variables can be removed from the model. Using LASSO cross-validation (CV) and plotting a LASSO CV curve as well as a LASSO coefficient path, we were able to determine which variables can be removed from the model. Additionally, using LASSO CV, we are able to better determine how well our model will predict future observations.**
+While continuing our search for the best model, we used the shrinkage method, LASSO, to determine which of our variables can be removed from the model. We aimed to ensure our model didn't include any variables that were uninformative or insignificant to the model. In previous renditions of the analysis, we experienced issues with LASSO and a surplus of unnecessary coefficients. To rectify this issue, we removed the predictor ATHLETE for the LASSO cross-validation (CV). Using LASSO CV to plot a curve as well as a coefficient path, we were able to determine which variables could be removed from the model. Additionally, LASSO CV calculated the most efficient value of lambda for our data. The minimum lambda was calculated to be 0.00817, but we used the value of lambda that is one standard error above the minimum (lambda.1se), 0.06942. Using a higher lambda more heavily penalized the coefficients to reduce more predictors to zero.
+
+The graph shows both values of lambda on the log-scale, with the minimum being the dotted line. The dashed line represents the log of lambda.1se. As we can see with the LASSO coefficient path, after the coefficients pass the penalty threshold, many of the predictors are reduced, some even to zero. We found that 13 of our 51 predictors were reduced fully to zero using LASSO cross-validation.
+
+Furthermore, we used LASSO CV for prediction of future observations. Using all the explanatory variables that were not reduced to zero from LASSO shrinkage, we predicted the average speed of an athlete to be 220.5066 meters/minute.
 
 ```{r}
+# Load in libraries
 library(glmnet)
 library(broom)
+library(dplyr)
 
+# Set seed for reproducability
 set.seed(330)
 
 # Set up LASSO
@@ -124,11 +150,13 @@ lasso_coefs <- coef(
   lasso_cv, s = "lambda.1se"
 )
 
-#lasso_predictions <- predict(
-#  lasso_cv,
-#  newx = new_x,
-#  s = "lambda.1se"
-#)
+lasso_predictions <- predict(
+  lasso_cv,
+  newx = race_x,
+  s = "lambda.1se"
+)
+
+mean(lasso_predictions)
 ```
 
 ## A new direction with AI
@@ -136,7 +164,50 @@ lasso_coefs <- coef(
 **Explain the need revealed by your preliminary course-based work, the extension you implemented with AI support, and what it contributes to the same research question. Show its substantive result on this page and summarize your independent checks. If the extension is an untaught comparator, evaluate it against the core course-based model. Link to the AI-use record instead of placing a transcript here.**
 
 ```{r}
-# Implement the verified extension or show its most useful result.
+dat <- racewalking[
+  complete.cases(racewalking[, c("SPEED", "DISTANCE", "GENDER")]),
+  c("SPEED", "DISTANCE", "GENDER")
+]
+
+dat$GENDER <- factor(dat$GENDER)
+
+set.seed(2026)
+K <- 10
+fold_id <- sample(rep(1:K, length.out = nrow(dat)))
+
+pred_lm <- rep(NA_real_, nrow(dat))
+pred_tree <- rep(NA_real_, nrow(dat))
+
+for (k in 1:K) {
+  train <- dat[fold_id != k, ]
+  test  <- dat[fold_id == k, ]
+
+  # Course model
+  fit_lm <- lm(SPEED ~ DISTANCE * GENDER, data = train)
+
+  # Regression tree
+  fit_tree <- rpart::rpart(
+    SPEED ~ DISTANCE + GENDER,
+    data = train,
+    method = "anova"
+  )
+
+  pred_lm[fold_id == k] <- predict(fit_lm, newdata = test)
+  pred_tree[fold_id == k] <- predict(fit_tree, newdata = test)
+}
+
+# Comparison of prediction errors
+data.frame(
+  Model = c("Multiple linear regression", "Regression tree"),
+  RMSE = c(
+    sqrt(mean((dat$SPEED - pred_lm)^2)),
+    sqrt(mean((dat$SPEED - pred_tree)^2))
+  ),
+  MAE = c(
+    mean(abs(dat$SPEED - pred_lm)),
+    mean(abs(dat$SPEED - pred_tree))
+  )
+)
 ```
 
 Details are in the [AI-use record](ai-use.qmd).
@@ -147,7 +218,29 @@ Details are in the [AI-use record](ai-use.qmd).
 
 ## Data and code
 
-- **Data:** Replace with a working source link or citation and any brief acquisition note needed to reproduce the project.
-- **Repository:** Replace with your repository URL.
+- **Data:** [Race Walking Data](https://data.scorenetwork.org/walking/racewalking_10k_20k_speeds_2024.html)
+- **Repository:** [GitHub Portfolio](https://aubschan.github.io/Portfolio/)
 - [AI-use record](ai-use.qmd)
-- **Other sources:** Cite package documentation, articles, code, and other sources that materially informed the work.
+- **Other sources:**
+
+Friedman J, Hastie T, Tibshirani R (2010). “Regularization Paths for Generalized Linear Models via
+  Coordinate Descent.” _Journal of Statistical Software_, *33*(1), 1-22. doi:10.18637/jss.v033.i01
+  <https://doi.org/10.18637/jss.v033.i01>.
+
+Robinson D, Hayes A, Couch S, Hvitfeldt E (2026). _broom: Convert Statistical Objects into Tidy
+  Tibbles_. doi:10.32614/CRAN.package.broom <https://doi.org/10.32614/CRAN.package.broom>. R package
+  version 1.0.13, <https://CRAN.R-project.org/package=broom>.
+
+Wickham H, Averick M, Bryan J, Chang W, McGowan LD, François R, Grolemund G, Hayes A, Henry L,
+  Hester J, Kuhn M, Pedersen TL, Miller E, Bache SM, Müller K, Ooms J, Robinson D, Seidel DP, Spinu
+  V, Takahashi K, Vaughan D, Wilke C, Woo K, Yutani H (2019). “Welcome to the tidyverse.” _Journal
+  of Open Source Software_, *4*(43), 1686. doi:10.21105/joss.01686
+  <https://doi.org/10.21105/joss.01686>.
+
+Wickham H, François R, Henry L, Müller K, Vaughan D (2026). _dplyr: A Grammar of Data
+  Manipulation_. doi:10.32614/CRAN.package.dplyr <https://doi.org/10.32614/CRAN.package.dplyr>. R
+  package version 1.2.1, <https://CRAN.R-project.org/package=dplyr>.
+
+Wickham H, Hester J, Bryan J (2026). _readr: Read Rectangular Text Data_.
+  doi:10.32614/CRAN.package.readr <https://doi.org/10.32614/CRAN.package.readr>. R package version
+  2.2.0, <https://CRAN.R-project.org/package=readr>.

@@ -6,7 +6,7 @@ author: "Kaitlynn Beatty, Marla Scott, Aubrey Hamilton"
 
 ## Starting point
 
-**AI system and date:** ChatGPT, October 22
+**AI system and date:** ChatGPT - December 09, 2026
 
 How do race, distance, and gender affect race walking speed?
 Course-Based Core Model: Multiple Linear Regression Model
