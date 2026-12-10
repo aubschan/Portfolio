@@ -27,7 +27,7 @@ Looking at the boxplots, we can see the comparison between the speed for male an
 
 It is important to note that we removed the ATHLETE variable from the data due to issues further in the analysis.
 
-```{r}
+```{r, results = 'hide'}
 # Load in libraries
 library(tidyverse)
 library(readr)
@@ -59,7 +59,7 @@ ggplot(racewalking, aes(x = factor(DISTANCE), y = SPEED, fill = GENDER)) +
 
 In the pursuit to optimize racing speed for participants, we wanted to determine which factors had a significant impact on speed. Beyond the additive model, we wanted to compare whether the distance x gender interaction effect significantly improved the fit of the model or not. We found that the interaction coefficient, distance x gender, had an insignificant p-value of 0.677. Based on our calculated p-value, we fail to reject the null hypothesis and conclude that the interaction effect does not significantly improve our model fit. We also compared the overall p-value of both the additive and full model. Both models have a p-value of 2.2e-16, once again showing that the full model with the interaction effect does not significantly improve our model fit. To check these results, we compared the additive and full model using a partial F-test. With a one coefficient difference between the two models, we calculated a p-value of 0.6772, further supporting that there is no significant difference between the additive and full model.
 
-```{r}
+```{r, results = 'hide'}
 full <- lm(SPEED ~ DISTANCE*GENDER, data = racewalking)
 
 summary(additive)
@@ -76,7 +76,7 @@ The graph shows both values of lambda on the log-scale, with the minimum being t
 
 Furthermore, we used LASSO CV for prediction of future observations. Using all the explanatory variables that were not reduced to zero from LASSO shrinkage, we predicted the average speed of an athlete to be 220.5066 meters/minute.
 
-```{r}
+```{r, results = 'hide'}
 # Load in libraries
 library(glmnet)
 library(broom)
