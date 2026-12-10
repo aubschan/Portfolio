@@ -53,7 +53,7 @@
     "href": "index.html",
     "title": "Race Walking",
     "section": "",
-    "text": "Narrative word count: 656"
+    "text": "Narrative word count: 870"
   },
   {
     "objectID": "index.html#the-question",
@@ -88,7 +88,7 @@
     "href": "index.html#what-this-means",
     "title": "Race Walking",
     "section": "What this means",
-    "text": "What this means\nAnswer the research question directly. Distinguish statistical evidence from practical importance, state the most consequential limitations, and suggest one sensible next step. Avoid causal claims unless the study design supports them."
+    "text": "What this means\nOur analysis found that gender is associated with race walking speed, showing that on average, male athletes have a faster speed than females. On the other hand, the distance of the race does not have an effect on speed. Partial F-tests showed that the interaction between gender and distance was not statistically significant. We found that the difference between men and women in terms of speed was relatively consistent across the race distances in our dataset. While the effect of gender was statistically significant, there’s no practical significance because changing gender will not impact a racer’s speed.\nImportant factors such as age, experience, fitness level, and race conditions were not included in the dataset but may explain additional variation in speed. Our results are limited by the variables given in the dataset. Further research could include these variables to obtain a more complete understanding of factors that could influence race walking speed. Competitive race walkers may benefit more from focusing on individual performance factors rather than adjusting expectations based on the distance they are competing in. In future replications, it may be beneficial to conduct an experiment comparing training plans. We would then compare the race walking speeds before and after completing the training program, and implement the program with the highest speed improvement."
   },
   {
     "objectID": "index.html#data-and-code",
