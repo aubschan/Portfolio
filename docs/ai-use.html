@@ -2641,7 +2641,7 @@ font-size: 0.88rem;
   <li><a href="#my-decisions" id="toc-my-decisions" class="nav-link" data-scroll-target="#my-decisions">My decisions</a></li>
   <li><a href="#independent-verification" id="toc-independent-verification" class="nav-link" data-scroll-target="#independent-verification">Independent verification</a></li>
   <li><a href="#remaining-limitation" id="toc-remaining-limitation" class="nav-link" data-scroll-target="#remaining-limitation">Remaining limitation</a></li>
-  <li><a href="#other-ai-use-if-any" id="toc-other-ai-use-if-any" class="nav-link" data-scroll-target="#other-ai-use-if-any">Other AI use, if any</a></li>
+  <li><a href="#other-ai-use" id="toc-other-ai-use" class="nav-link" data-scroll-target="#other-ai-use">Other AI use</a></li>
   </ul>
 </nav>
     </div>
@@ -2680,38 +2680,38 @@ font-size: 0.88rem;
 
 <section id="starting-point" class="level2">
 <h2 class="anchored" data-anchor-id="starting-point">Starting point</h2>
-<p><strong>AI system and date:</strong> ChatGPT - December 09, 2026</p>
-<p>How do race, distance, and gender affect race walking speed? Course-Based Core Model: Multiple Linear Regression Model Baseline Result: Women have a predicted average race-walking speed of 29.76 meters/minute lower than men. Specific Limitation: Race, distance, and gender don’t fully account for speed as there are underlying factors and covariates such as race-walking experience and age.</p>
+<p><strong>AI system and date:</strong> ChatGPT - December 10, 2026</p>
+<p>How do race, distance, and gender affect race walking speed? Course-Based Core Model: Multiple Linear Regression Model Baseline Result: Women have a predicted average race-walking speed of 29.76 meters/minute lower than men. Specific Limitation: Is our model the best for prediction? What other methods could we use to introduce a more flexible model for predition?</p>
 </section>
 <section id="substantive-prompts" class="level2">
 <h2 class="anchored" data-anchor-id="substantive-prompts">Substantive prompts</h2>
 <blockquote class="blockquote">
-<p>I am creating a regression case study in R and Quarto. My question is “How do race, distance, and gender affect race walking speed?” The response is speed and the main predictors are distance, gender, and interaction between distance and gender. Also, my course-based core model is multiple-linear regression. My main result so far is woman have a predicted average race-walking speed of 29.76 meters/minute lower than men. I found this limitation: race distance and gender don’t fully account for speed as there are underlying factors and covariates such as race-walking experience and age. Suggest three feasible extensions that keep the core analysis connected to regression methods taught in my class. One option may be a model not taught in class used as a comparator. For each, explain how it strengthens the same research question, how its result would enter the final case study, the implementation steps, and two ways I could verify it. Do not choose for me.</p>
+<p>I am creating a regression case study in R and Quarto. My question is “How do race, distance, and gender affect race walking speed?” The response is speed and the main predictors are distance, gender, and interaction between distance and gender. Also, my course-based core model is multiple-linear regression. My main result so far is woman have a predicted average race-walking speed of 29.76 meters/minute lower than men. I found this limitation: race distance and gender don’t fully account for speed as there are underlying factors and covariates such as race-walking experience and age. Can you suggest how we could use a comparator not taught in our class, such as a tree-based model? Could you also suggest ways that we can verify the results with this extension method without relying on another AI response?</p>
 </blockquote>
 </section>
 <section id="my-decisions" class="level2">
 <h2 class="anchored" data-anchor-id="my-decisions">My decisions</h2>
 <ul>
-<li><strong>Accepted:</strong> I used the suggestion to test whether the relationship with distance is curved so we can fit the data better and change the estimated gender difference at different distances.</li>
-<li><strong>Changed:</strong> Although we had the limitation about distance and gender not being able to fully account for speed and look at other variables like age and experience, there is nothing for those variables in this dataset. Therefore, we will have to forego that suggestion.</li>
-<li><strong>Rejected or corrected:</strong> Similar to the response above, the advice to add age and race-walking experience is unsuitable since we don’t have data on those two variables.</li>
+<li><strong>Accepted:</strong> We used the suggestion to do a 10-cross validation fold and use regression tree groups or leaves to do comparison.</li>
+<li><strong>Changed:</strong> To fit our data and goals, we decided to only use distance and gender as groups or leaves since they were our predictors instead of including all of the predictors provided from the dataset.</li>
+<li><strong>Rejected or corrected:</strong> There were many suggestions to verify our results, such as recalculating RMSE and MAE from the held-out predictors. But, we chose two other ways that were provided to see if the comparison depends on the folds.</li>
 </ul>
-<p><strong>Connection to the final case study:</strong> Identify where the extension’s method and result appear on the final page and how they strengthen the course-based analysis.</p>
+<p><strong>Connection to the final case study:</strong> The extension’s method and result can be found under “A new direction with AI.” They strengthen the course-based analysis by testing whether a more flexible model predicted speed better.</p>
 </section>
 <section id="independent-verification" class="level2">
 <h2 class="anchored" data-anchor-id="independent-verification">Independent verification</h2>
 <ol type="1">
-<li><strong>Check and result:</strong> I compared the linear and quadratic models using anova(). The comparison showed 0 added degrees of freedom and an RSS difference of about 1.46e-11. This comparison did not show that the quadratic model improved fit.</li>
-<li><strong>Check and result:</strong> I compared the linear and quadratic models using 10-fold cross-validation. Both had an RMSE of 13.90408m/min, so the quadratic model did not reduce prediction error compared with the linear model on these folds.</li>
+<li><p><strong>Check and result:</strong> We used official rpart documentation, which was a part of our code for the extension method, and confirmed that method=“anova” is appropriate for predicting a numeric outcome.</p></li>
+<li><p><strong>Check and result:</strong> We used different seeds in the cross-validation to check whether the comparison depended on one random fold assignment and if the tree’s lower errors persisted. We learned that even when changing the seed, the tree’s errors remained slightly lower than the multiple linear regression, showing that this gap remains consistent across different seed values.</p></li>
 </ol>
 </section>
 <section id="remaining-limitation" class="level2">
 <h2 class="anchored" data-anchor-id="remaining-limitation">Remaining limitation</h2>
-<p>One important limitation is that an F-test couldn’t be calculated because the quadratic model added zero estimable parameters compared with the linear model. This is likely because distance only has two distinct values and with that, the squared-distance term can be redundant with the intercept and linear-distance terms, so it adds no new information.</p>
+<p>One important limitation is that there wasn’t that much of a difference between the tree and multiple linear regression’s RMSE and MAE values. This sugges that the tree’s small advantage appears under both ways of measuring error. It doesn’t prove the models are identical or that one will always perform better.</p>
 </section>
-<section id="other-ai-use-if-any" class="level2">
-<h2 class="anchored" data-anchor-id="other-ai-use-if-any">Other AI use, if any</h2>
-<p>I used AI for assistance with coding for the independent verification portion and debugging any errors.</p>
+<section id="other-ai-use" class="level2">
+<h2 class="anchored" data-anchor-id="other-ai-use">Other AI use</h2>
+<p>I used AI for assistance with the coding format to use a tree and to debug any errors.</p>
 
 
 </section>

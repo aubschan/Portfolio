@@ -6,7 +6,7 @@ date: last-modified
 description: "Helping competitive race walkers optimize their racing times and speeds."
 ---
 
-**Narrative word count:** 870
+**Narrative word count:** 996
 
 
 ## The question
@@ -66,7 +66,7 @@ anova(additive, full)
 
 ### Which predictors are not contributing to the model and can be thrown out?
 
-While continuing our search for the best model, we used the shrinkage method, LASSO, to determine which of our variables can be removed from the model. We aimed to ensure our model didn't include any variables that were uninformative or insignificant to the model. In previous renditions of the analysis, we experienced issues with LASSO and a surplus of unnecessary coefficients. To rectify this issue, we removed the predictor ATHLETE for the LASSO cross-validation (CV). Using LASSO CV to plot a curve as well as a coefficient path, we were able to determine which variables could be removed from the model. Additionally, LASSO CV calculated the most efficient value of lambda for our data. The minimum lambda was calculated to be 0.00817, but we used the value of lambda that is one standard error above the minimum (lambda.1se), 0.06942. Using a higher lambda more heavily penalized the coefficients to reduce more predictors to zero.
+While continuing our search for the best model, we used LASSO shrinkage to determine which of our variables were insignificant and could be removed from the model. Using LASSO CV to plot a curve as well as a coefficient path, we were able to determine which variables could be removed from the model. Additionally, LASSO CV calculated the most efficient value of lambda for our data. The minimum lambda was calculated to be 0.00817, but we used the value of lambda that is one standard error above the minimum (lambda.1se), 0.06942. Using a higher lambda more heavily penalized the coefficients to reduce more predictors to zero.
 
 The graph shows both values of lambda on the log-scale, with the minimum being the dotted line. The dashed line represents the log of lambda.1se. As we can see with the LASSO coefficient path, after the coefficients pass the penalty threshold, many of the predictors are reduced, some even to zero. We found that 13 of our 51 predictors were reduced fully to zero using LASSO cross-validation.
 
@@ -157,9 +157,9 @@ mean(lasso_predictions)
 
 ## A new direction with AI
 
-**Explain the need revealed by your preliminary course-based work, the extension you implemented with AI support, and what it contributes to the same research question. Show its substantive result on this page and summarize your independent checks. If the extension is an untaught comparator, evaluate it against the core course-based model. Link to the AI-use record instead of placing a transcript here.**
+To test whether a more flexible model was better at predicting speed, we compared our multiple linear regression (MLR) model with a regression tree using 10-fold cross validation. The tree could split athletes by distance and gender, predicting mean speed within each leaf. The tree’s RMSE is 13.792m/min and mean absolute error (MAE) is 10.977m/min. For the MLR model, we calculated the RMSE to be 13.904m/min and its MAE to be 10.860m/min. Thus, the tree predicted slightly better, though the difference is small. To verify results, official rpart() documentation was used to confirm method=”anova” suits the numeric outcomes. Additionally, repeating cross-validation with different seeds showed the tree’s lower errors persisted, suggesting the result was not due to one fold assignment.
 
-```{r}
+```{r, results = 'hide'}
 dat <- racewalking[
   complete.cases(racewalking[, c("SPEED", "DISTANCE", "GENDER")]),
   c("SPEED", "DISTANCE", "GENDER")

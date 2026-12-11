@@ -2725,7 +2725,7 @@ font-size: 0.88rem;
 </header>
 
 
-<p><strong>Narrative word count:</strong> 870</p>
+<p><strong>Narrative word count:</strong> 996</p>
 <section id="the-question" class="level2">
 <h2 class="anchored" data-anchor-id="the-question">The question</h2>
 <p>The recent expansion of competitive race walking interested us in finding how race distance and gender affect race walking speed. We hope to use this analysis to help competitive race walkers optimize their racing speeds. Important variables in this dataset include gender, distance, and walking speed for each observational unit, the individual racer.</p>
@@ -2790,7 +2790,7 @@ font-size: 0.88rem;
 </section>
 <section id="which-predictors-are-not-contributing-to-the-model-and-can-be-thrown-out" class="level3">
 <h3 class="anchored" data-anchor-id="which-predictors-are-not-contributing-to-the-model-and-can-be-thrown-out">Which predictors are not contributing to the model and can be thrown out?</h3>
-<p>While continuing our search for the best model, we used the shrinkage method, LASSO, to determine which of our variables can be removed from the model. We aimed to ensure our model didn’t include any variables that were uninformative or insignificant to the model. In previous renditions of the analysis, we experienced issues with LASSO and a surplus of unnecessary coefficients. To rectify this issue, we removed the predictor ATHLETE for the LASSO cross-validation (CV). Using LASSO CV to plot a curve as well as a coefficient path, we were able to determine which variables could be removed from the model. Additionally, LASSO CV calculated the most efficient value of lambda for our data. The minimum lambda was calculated to be 0.00817, but we used the value of lambda that is one standard error above the minimum (lambda.1se), 0.06942. Using a higher lambda more heavily penalized the coefficients to reduce more predictors to zero.</p>
+<p>While continuing our search for the best model, we used LASSO shrinkage to determine which of our variables were insignificant and could be removed from the model. Using LASSO CV to plot a curve as well as a coefficient path, we were able to determine which variables could be removed from the model. Additionally, LASSO CV calculated the most efficient value of lambda for our data. The minimum lambda was calculated to be 0.00817, but we used the value of lambda that is one standard error above the minimum (lambda.1se), 0.06942. Using a higher lambda more heavily penalized the coefficients to reduce more predictors to zero.</p>
 <p>The graph shows both values of lambda on the log-scale, with the minimum being the dotted line. The dashed line represents the log of lambda.1se. As we can see with the LASSO coefficient path, after the coefficients pass the penalty threshold, many of the predictors are reduced, some even to zero. We found that 13 of our 51 predictors were reduced fully to zero using LASSO cross-validation.</p>
 <p>Furthermore, we used LASSO CV for prediction of future observations. Using all the explanatory variables that were not reduced to zero from LASSO shrinkage, we predicted the average speed of an athlete to be 220.5066 meters/minute.</p>
 <div class="cell">
@@ -2900,7 +2900,7 @@ font-size: 0.88rem;
 </section>
 <section id="a-new-direction-with-ai" class="level2">
 <h2 class="anchored" data-anchor-id="a-new-direction-with-ai">A new direction with AI</h2>
-<p><strong>Explain the need revealed by your preliminary course-based work, the extension you implemented with AI support, and what it contributes to the same research question. Show its substantive result on this page and summarize your independent checks. If the extension is an untaught comparator, evaluate it against the core course-based model. Link to the AI-use record instead of placing a transcript here.</strong></p>
+<p>To test whether a more flexible model was better at predicting speed, we compared our multiple linear regression (MLR) model with a regression tree using 10-fold cross validation. The tree could split athletes by distance and gender, predicting mean speed within each leaf. The tree’s RMSE is 13.792m/min and mean absolute error (MAE) is 10.977m/min. For the MLR model, we calculated the RMSE to be 13.904m/min and its MAE to be 10.860m/min. Thus, the tree predicted slightly better, though the difference is small. To verify results, official rpart() documentation was used to confirm method=”anova” suits the numeric outcomes. Additionally, repeating cross-validation with different seeds showed the tree’s lower errors persisted, suggesting the result was not due to one fold assignment.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code</summary>
@@ -2949,11 +2949,6 @@ font-size: 0.88rem;
 <span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div class="cell-output cell-output-stdout">
-<pre><code>                       Model     RMSE      MAE
-1 Multiple linear regression 13.90408 10.97728
-2            Regression tree 13.79201 10.86015</code></pre>
-</div>
 </div>
 <p>Details are in the <a href="./ai-use.html">AI-use record</a>.</p>
 </section>
