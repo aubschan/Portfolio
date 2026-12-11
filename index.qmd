@@ -6,7 +6,7 @@ date: last-modified
 description: "Helping competitive race walkers optimize their racing times and speeds."
 ---
 
-**Narrative word count:** 996
+**Narrative word count:** 978
 
 
 ## The question
